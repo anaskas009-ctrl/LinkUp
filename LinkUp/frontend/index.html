@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>LinkUp — Real-time messaging</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ ONBOARDING ============ -->
+  <div class="view active" id="onboardingView">
+    <div class="onboarding-logo">L</div>
+    <div class="onboarding-title" id="onboardTitle">Welcome to LinkUp</div>
+    <div class="onboarding-sub" id="onboardSub">Fast, secure, real-time messaging — built for people who value their time and their privacy.</div>
+    <div class="onboarding-actions">
+      <button class="btn btn-primary" id="onboardNextBtn">Get Started</button>
+      <button class="btn btn-ghost hidden" id="onboardSkipBtn">Skip</button>
+    </div>
+    <div class="onboarding-dots" id="onboardDots">
+      <span class="active"></span><span></span><span></span>
+    </div>
+  </div>
+
+  <!-- ============ AUTH ============ -->
+  <div class="view" id="authView">
+    <div class="auth-card glass">
+      <div class="auth-tabs">
+        <div class="auth-tab active" data-tab="phone">Phone</div>
+        <div class="auth-tab" data-tab="email">Email</div>
+      </div>
+
+      <div class="auth-error" id="authError"></div>
+
+      <!-- Phone OTP flow -->
+      <div class="auth-form" id="phoneForm">
+        <div id="phoneStep">
+          <label class="field-label">Phone Number</label>
+          <input class="input-field" id="phoneInput" type="tel" placeholder="+92 300 1234567">
+          <button class="btn btn-primary" id="sendOtpBtn" style="margin-top:14px;">Send Code</button>
+        </div>
+        <div id="otpStep" class="hidden">
+          <label class="field-label">Enter the 6-digit code sent to <span id="otpPhoneLabel"></span></label>
+          <input class="input-field" id="otpInput" inputmode="numeric" maxlength="6" placeholder="••••••" style="text-align:center; letter-spacing:8px; font-size:20px;">
+          <div style="font-size:12px;color:var(--muted);margin-top:8px;" id="otpDebugHint"></div>
+          <button class="btn btn-primary" id="verifyOtpBtn" style="margin-top:14px;">Verify &amp; Continue</button>
+          <button class="btn-text" id="backToPhoneBtn" style="margin-top:6px;">&larr; Change number</button>
+        </div>
+      </div>
+
+      <!-- Email login/register -->
+      <div class="auth-form hidden" id="emailForm">
+        <div class="auth-tabs" style="margin-bottom:12px;">
+          <div class="auth-tab active" data-emailmode="login">Login</div>
+          <div class="auth-tab" data-emailmode="register">Register</div>
+        </div>
+        <div id="emailRegisterFields" class="hidden">
+          <label class="field-label">Full Name</label>
+          <input class="input-field" id="regFullName" placeholder="Your name" style="margin-bottom:10px;">
+          <label class="field-label">Username</label>
+          <input class="input-field" id="regUsername" placeholder="username" style="margin-bottom:10px;">
+        </div>
+        <label class="field-label">Email or Username</label>
+        <input class="input-field" id="emailOrUsername" placeholder="you@example.com" style="margin-bottom:10px;">
+        <label class="field-label">Password</label>
+        <input class="input-field" id="emailPassword" type="password" placeholder="At least 6 characters">
+        <button class="btn btn-primary" id="emailSubmitBtn" style="margin-top:14px;">Continue</button>
+      </div>
+
+      <div class="auth-divider">OR CONTINUE WITH</div>
+      <div class="oauth-row">
+        <button class="btn btn-ghost oauth-btn" id="googleLoginBtn">🔵 Google</button>
+        <button class="btn btn-ghost oauth-btn" id="appleLoginBtn"> Apple</button>
+      </div>
+      <div class="auth-footer">By continuing you agree to LinkUp's Terms &amp; Privacy Policy.</div>
+    </div>
+  </div>
+
+  <!-- ============ PROFILE SETUP ============ -->
+  <div class="view" id="profileSetupView">
+    <div class="auth-card glass">
+      <div class="modal-title" style="text-align:center;">Set up your profile</div>
+      <div class="avatar-upload" id="avatarUpload">
+        <span id="avatarPlaceholder">📷</span>
+        <img id="avatarPreview" class="hidden">
+      </div>
+      <input type="file" id="avatarFileInput" accept="image/*" class="hidden">
+      <div class="auth-form">
+        <label class="field-label">Username</label>
+        <input class="input-field" id="setupUsername" placeholder="username">
+        <label class="field-label">Bio</label>
+        <input class="input-field" id="setupBio" placeholder="Hey there! I'm using LinkUp.">
+        <button class="btn btn-primary" id="finishSetupBtn" style="margin-top:8px;">Finish &amp; Start Chatting</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MAIN APP ============ -->
+  <div class="view" id="mainView">
+    <div class="app-shell">
+
+      <!-- SIDEBAR: chat list -->
+      <div class="sidebar glass" id="sidebarPanel">
+        <div class="sidebar-header">
+          <div class="brand-mark"><span class="brand-dot"></span>LinkUp</div>
+          <div class="sidebar-actions">
+            <button class="btn-icon" id="newChatBtn" title="New chat">✏️</button>
+            <button class="btn-icon" id="openSettingsBtn" title="Settings">⚙️</button>
+          </div>
+        </div>
+        <div class="search-wrap">
+          <div class="search-box">
+            <span>🔍</span>
+            <input id="chatSearchInput" placeholder="Search chats or messages">
+          </div>
+        </div>
+        <div class="tab-strip">
+          <div class="tab-chip active" data-filter="all">All Chats</div>
+          <div class="tab-chip" data-filter="unread">Unread</div>
+          <div class="tab-chip" data-filter="groups">Groups</div>
+          <div class="tab-chip" data-filter="archived">Archived</div>
+        </div>
+        <div class="chat-list" id="chatList"></div>
+      </div>
+
+      <!-- CHAT PANEL -->
+      <div class="chat-panel" id="chatPanel">
+        <div class="empty-state" id="noChatSelected">
+          <div class="icon">💬</div>
+          <div>Select a conversation or start a new one</div>
+        </div>
+
+        <div id="activeChatUI" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+          <div class="chat-header">
+            <div class="chat-header-info">
+              <button class="btn-icon back-btn-mobile" id="mobileBackBtn">←</button>
+              <div class="avatar" id="chatHeaderAvatar"></div>
+              <div class="chat-header-text">
+                <div class="name" id="chatHeaderName">—</div>
+                <div class="status" id="chatHeaderStatus">—</div>
+              </div>
+            </div>
+            <div class="chat-header-actions">
+              <button class="btn-icon" id="chatSearchToggleBtn" title="Search in chat">🔍</button>
+              <button class="btn-icon" id="chatInfoBtn" title="Chat info">ℹ️</button>
+            </div>
+          </div>
+
+          <div id="pinnedBannerWrap"></div>
+
+          <div class="messages-area" id="messagesArea"></div>
+
+          <div class="typing-indicator" id="typingIndicator"></div>
+
+          <div id="replyBannerWrap"></div>
+
+          <div class="composer">
+            <button class="btn-icon" id="attachBtn" title="Attach file">📎</button>
+            <div class="composer-input-wrap">
+              <button class="btn-icon" id="emojiBtn" style="width:30px;height:30px;">🙂</button>
+              <textarea id="messageInput" rows="1" placeholder="Type a message..."></textarea>
+            </div>
+            <button class="btn-icon" id="sendBtn" title="Send" style="background:var(--blue); border-color:var(--blue);">➤</button>
+          </div>
+          <input type="file" id="fileInput" class="hidden">
+        </div>
+      </div>
+
+      <!-- SETTINGS / INFO DRAWER -->
+      <div class="drawer glass" id="settingsDrawer">
+        <div class="drawer-header">
+          <div class="modal-title" style="margin:0;">Settings</div>
+          <button class="btn-icon" id="closeDrawerBtn">✕</button>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-section-title">Profile</div>
+          <div style="display:flex; align-items:center; gap:14px; margin-bottom:12px;">
+            <div class="avatar" id="settingsAvatar" style="width:56px;height:56px;font-size:20px;"></div>
+            <div>
+              <div style="font-weight:600;" id="settingsName">—</div>
+              <div style="font-size:12.5px;color:var(--muted);" id="settingsUsername">—</div>
+            </div>
+          </div>
+          <input class="input-field" id="settingsBioInput" placeholder="Bio" style="margin-bottom:8px;">
+          <button class="btn btn-ghost" id="saveProfileBtn" style="width:100%;">Save Profile</button>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-section-title">Appearance</div>
+          <div class="theme-swatch-row">
+            <div class="theme-swatch dark selected" data-theme-choice="dark" title="Dark"></div>
+            <div class="theme-swatch light" data-theme-choice="light" title="Light"></div>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-section-title">Privacy</div>
+          <div class="settings-row">
+            <div class="row-label">Read receipts</div>
+            <div class="toggle on" id="toggleReadReceipts"></div>
+          </div>
+          <div class="settings-row">
+            <div class="row-label">🔒 App Lock (PIN)</div>
+            <div class="toggle" id="toggleAppLock"></div>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-section-title">Saved</div>
+          <div class="settings-row" style="cursor:pointer;" id="openStarredBtn">
+            <div class="row-label">⭐ Starred Messages</div>
+            <div>›</div>
+          </div>
+          <div class="settings-row" style="cursor:pointer;" id="openSessionsBtn">
+            <div class="row-label">💻 Active Sessions</div>
+            <div>›</div>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <button class="btn btn-ghost" id="logoutBtn" style="width:100%; color:var(--danger);">Log Out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ MODALS ============ -->
+<div class="modal-overlay" id="newChatModal">
+  <div class="modal-box glass">
+    <div class="modal-title">Start a new chat</div>
+    <input class="input-field" id="userSearchInput" placeholder="Search by name or username" style="margin-bottom:14px;">
+    <div id="userSearchResults"></div>
+    <div style="border-top:1px solid var(--border); margin:14px 0; padding-top:14px;">
+      <button class="btn btn-ghost" id="startGroupBtn" style="width:100%;">👥 Create a Group</button>
+    </div>
+    <button class="btn-text" id="closeNewChatModal" style="width:100%; margin-top:6px;">Cancel</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="newGroupModal">
+  <div class="modal-box glass">
+    <div class="modal-title">New group</div>
+    <input class="input-field" id="groupNameInput" placeholder="Group name" style="margin-bottom:14px;">
+    <input class="input-field" id="groupMemberSearchInput" placeholder="Search people to add" style="margin-bottom:10px;">
+    <div id="groupMemberResults" style="max-height:220px; overflow-y:auto;"></div>
+    <button class="btn btn-primary" id="createGroupBtn" style="width:100%; margin-top:14px;">Create Group</button>
+    <button class="btn-text" id="closeNewGroupModal" style="width:100%; margin-top:6px;">Cancel</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="starredModal">
+  <div class="modal-box glass">
+    <div class="modal-title">⭐ Starred Messages</div>
+    <div id="starredList"></div>
+    <button class="btn-text" id="closeStarredModal" style="width:100%; margin-top:10px;">Close</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="sessionsModal">
+  <div class="modal-box glass">
+    <div class="modal-title">💻 Active Sessions</div>
+    <div id="sessionsList"></div>
+    <button class="btn-text" id="closeSessionsModal" style="width:100%; margin-top:10px;">Close</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="appLockModal">
+  <div class="modal-box glass">
+    <div class="modal-title">🔒 Set App Lock PIN</div>
+    <input class="input-field" id="appLockPinInput" placeholder="4-digit PIN" maxlength="4" inputmode="numeric" style="text-align:center; letter-spacing:6px; margin-bottom:14px;">
+    <button class="btn btn-primary" id="saveAppLockBtn" style="width:100%;">Save PIN</button>
+    <button class="btn-text" id="closeAppLockModal" style="width:100%; margin-top:6px;">Cancel</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="chatInfoModal">
+  <div class="modal-box glass">
+    <div class="modal-title" id="chatInfoTitle">Chat Info</div>
+    <div id="chatInfoBody"></div>
+    <button class="btn-text" id="closeChatInfoModal" style="width:100%; margin-top:10px;">Close</button>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
